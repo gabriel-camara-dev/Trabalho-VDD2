@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arboviroses no RJ</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+
+  <div id="carregando"><p>Carregando dados...</p></div>
+
+  <header class="intro">
+    <h1>Arboviroses no estado do Rio de Janeiro</h1>
+    <p class="subtitle">
+      Casos semanais de dengue, chikungunya e zika nos 92 municípios do estado, de 2015 a 2026.
+      Use os gráficos para ver em que época do ano os casos aumentam, quais municípios são mais
+      afetados e se a temperatura ajuda a antecipar os casos.
+    </p>
+
+    <details class="ajuda">
+      <summary>Como usar</summary>
+      <ul>
+        <li>Escolha a doença e a medida. A <b>incidência</b> (casos por 100 mil habitantes) permite comparar municípios de tamanhos diferentes.</li>
+        <li>Para filtrar um período, arraste o mouse sobre o gráfico de casos por semana ou clique em um ano no calendário.</li>
+        <li>Para comparar municípios, clique neles no mapa ou no ranking, ou digite o nome. São até quatro, cada um com uma cor.</li>
+        <li>Passe o mouse sobre os gráficos para ver os valores.</li>
+      </ul>
+    </details>
+  </header>
+
+  <section class="controles">
+    <label>Doença
+      <select id="sel-doenca">
+        <option value="dengue">Dengue</option>
+        <option value="chikungunya">Chikungunya</option>
+        <option value="zika">Zika</option>
+      </select>
+    </label>
+    <label>Medida
+      <select id="sel-metrica">
+        <option value="incidencia">Incidência (por 100 mil hab.)</option>
+        <option value="casos">Casos notificados</option>
+      </select>
+    </label>
+    <label>Comparar município
+      <input id="busca" list="lista-municipios" placeholder="nome do município" autocomplete="off">
+      <datalist id="lista-municipios"></datalist>
+    </label>
+    <button id="limpar">Limpar filtros</button>
+
+    <p class="filtros">
+      Período: <b id="txt-periodo"></b> <a href="#" id="serie-toda">(ver série toda)</a>
+      &nbsp;|&nbsp; Municípios: <span id="txt-municipios"></span>
+    </p>
+    <p id="resumo"></p>
+  </section>
+
+  <main>
+    <section class="painel largo">
+      <h2>1. Casos por semana</h2>
+      <p class="chart-note">Arraste sobre o gráfico para filtrar um período. Período atual: <b id="rotulo-periodo"></b>.</p>
+      <div id="vis-linha"></div>
+      <div id="legenda-linha" class="legend"></div>
+    </section>
+
+    <section class="painel">
+      <h2>2. Incidência no período</h2>
+      <p class="chart-note">Clique em um município para compará-lo.</p>
+      <div id="vis-mapa"></div>
+      <div id="legenda-mapa" class="legend"></div>
+    </section>
+
+    <section class="painel">
+      <h2>3. Municípios com maior valor</h2>
+      <p class="chart-note">Clique em uma barra para comparar o município.</p>
+      <div id="vis-ranking"></div>
+    </section>
+
+    <section class="painel">
+      <h2>4. Casos ao longo do ano</h2>
+      <p class="chart-note">Cada linha é um ano. Mostrando: <b id="quem-sazonal"></b>. Clique em um ano para filtrá-lo.</p>
+      <div id="vis-sazonal"></div>
+      <div id="legenda-sazonal" class="legend"></div>
+    </section>
+
+    <section class="painel">
+      <h2>5. Temperatura e casos</h2>
+      <p class="chart-note">As barras mostram a correlação entre a temperatura de uma semana e os casos de 0 a 12 semanas depois. Clique em uma barra para ver essas semanas no gráfico de pontos.</p>
+      <div id="vis-clima-r"></div>
+      <div id="vis-clima-pontos"></div>
+      <p id="nota-clima" class="chart-note"></p>
+    </section>
+  </main>
+
+  <section class="sobre">
+    <h2>Sobre os dados</h2>
+    <p>
+      Fonte: <a href="https://info.dengue.mat.br" target="_blank">InfoDengue</a> (Fiocruz e FGV), que reúne as notificações
+      do SINAN por município e semana epidemiológica. Dados de <span class="texto-cobertura"></span>, obtidos pela API pública.
+      Mapa dos municípios: IBGE, via <a href="https://github.com/tbrugz/geodata-br" target="_blank">geodata-br</a>.
+    </p>
+    <h3>Cuidados na leitura</h3>
+    <ul>
+      <li>Os números são de casos notificados (suspeitos), não apenas confirmados. Também há subnotificação.</li>
+      <li>As últimas semanas (a partir de <span class="texto-provisorio"></span>) ainda vão receber notificações. Elas aparecem com fundo laranja. A linha tracejada mostra a estimativa do InfoDengue.</li>
+      <li>A série de zika termina em fevereiro de 2024.</li>
+      <li>Em municípios pequenos, poucos casos já resultam em incidência alta. Confira o número de casos no tooltip.</li>
+      <li>A temperatura vem de estações meteorológicas e falta em algumas semanas. Correlação não significa causa.</li>
+      <li>As cores do mapa usam faixas fixas. Em períodos longos, a maioria dos municípios fica nas faixas mais altas.</li>
+    </ul>
+    <p class="dim">Trabalho 2 de Visualização de Dados, UFF.</p>
+  </section>
+
+  <div id="tooltip" class="tooltip"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
