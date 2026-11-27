@@ -3,7 +3,7 @@ import { sqlPorMunicipio } from "../consultas.js";
 import { definir, alternarMunicipio } from "../estado.js";
 import { corAcumulada, corMunicipio, legenda, numero, mostrarTooltip, esconderTooltip } from "../comum.js";
 
-// Gráfico 2: mapa com a incidência no período
+/** Mapa dos municípios com a incidência no período. */
 export function criarMapa(ctx){
   const largura = 680;
   const altura = 400;
@@ -17,7 +17,6 @@ export function criarMapa(ctx){
 
   let valores = new Map();
 
-  // Clique compara o município e o mouse em cima destaca ele nos outros gráficos
   const municipios = svg.append("g").selectAll("path")
     .data(ctx.geojson.features)
     .join("path")
@@ -35,11 +34,11 @@ export function criarMapa(ctx){
         ${v.posicao}º maior incidência do estado`, event);
     });
 
-  // Contornos numa camada por cima pra borda não ficar escondida pelos vizinhos
   const gContornos = svg.append("g").attr("pointer-events", "none");
 
   legenda("#legenda-mapa", corAcumulada, "casos por 100 mil hab. no período");
 
+  /** Busca a incidência no DuckDB e pinta os municípios. */
   async function pintar(est){
     const linhas = await consulta(ctx.conn, sqlPorMunicipio(est.doenca, est.periodo));
     valores = new Map(linhas.map(l => [l.geocodigo, l]));
@@ -49,6 +48,7 @@ export function criarMapa(ctx){
     });
   }
 
+  /** Contorna os municípios selecionados e o que está com o mouse em cima. */
   function contornos(est){
     const lista = ctx.geojson.features.filter(f => est.selecionados.includes(+f.properties.id) || +f.properties.id === est.destaque);
     gContornos.selectAll("path")

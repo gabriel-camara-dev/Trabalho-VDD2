@@ -3,7 +3,7 @@ import { sqlSerie } from "../consultas.js";
 import { definir } from "../estado.js";
 import { COR_ESTADO, corMunicipio, numero, rotuloSE, mostrarTooltip, esconderTooltip } from "../comum.js";
 
-// Gráfico 1: casos por semana com brush pra escolher o período
+/** Gráfico de casos por semana, com brush para escolher o período. */
 export function criarLinhaTempo(ctx){
   const largura = 1160;
   const altura = 250;
@@ -19,7 +19,6 @@ export function criarLinhaTempo(ctx){
     .range([margem.left, largura - margem.right]);
   const y = d3.scaleLinear().range([altura - margem.bottom, margem.top]);
 
-  // Faixa das semanas provisórias
   const xProv = x(ctx.dataProvisoria);
   svg.append("rect").attr("class", "faixa-provisoria")
     .attr("x", xProv).attr("y", margem.top)
@@ -38,13 +37,12 @@ export function criarLinhaTempo(ctx){
     .attr("y1", margem.top).attr("y2", altura - margem.bottom).style("opacity", 0);
   const tituloY = svg.append("text").attr("class", "chart-label").attr("x", margem.left).attr("y", 10);
 
-  // Acha a semana mais perto de uma posição x
+  /** Acha a semana mais perto de uma posição x. */
   function semanaEm(px){
     const i = d3.bisector(d => d.data_ini).center(semanas, x.invert(px));
     return semanas[i];
   }
 
-  // Quando solta o brush, muda o período de todos os gráficos
   const brush = d3.brushX()
     .extent([[margem.left, margem.top], [largura - margem.right, altura - margem.bottom]])
     .on("end", event => {
@@ -58,7 +56,7 @@ export function criarLinhaTempo(ctx){
 
   const gBrush = svg.append("g").attr("class", "brush").call(brush);
 
-  // Move o brush quando o período muda por outro gráfico
+  /** Move o brush quando o período muda por outro gráfico. */
   function moverBrush(periodo){
     d3.select("#rotulo-periodo").text(periodo ? rotuloSE(periodo[0]) + " a " + rotuloSE(periodo[1]) : "série toda");
     if(!periodo){
@@ -73,6 +71,7 @@ export function criarLinhaTempo(ctx){
   let series = [];
   let campo = "incidencia";
 
+  /** Busca a série no DuckDB e desenha as linhas. */
   async function desenhar(est){
     const linhas = await consulta(ctx.conn, sqlSerie(est.doenca, est.selecionados));
     linhas.forEach(l => l.data_ini = new Date(l.data_ini));
@@ -90,7 +89,6 @@ export function criarLinhaTempo(ctx){
     gLinhas.selectAll("*").remove();
     for(const [grupo, valores] of series){
       gLinhas.append("path").attr("class", "linha").attr("stroke", cor(grupo)).attr("d", linha(valores));
-      // Estimativa tracejada só nas semanas provisórias
       const provisorias = valores.filter(v => v.se >= ctx.seProvisoria - 1);
       gLinhas.append("path").attr("class", "linha-est").attr("stroke", cor(grupo)).attr("d", linhaEst(provisorias));
     }
@@ -106,7 +104,6 @@ export function criarLinhaTempo(ctx){
     item.append("span").text("estimativa do InfoDengue (semanas provisórias)");
   }
 
-  // Tooltip com uma linha vertical na semana do mouse
   svg.on("mousemove", event => {
     const [px] = d3.pointer(event);
     if(px < margem.left || px > largura - margem.right) return;

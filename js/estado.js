@@ -1,4 +1,4 @@
-// Filtros compartilhados entre os gráficos
+/** Filtros compartilhados entre os gráficos. */
 export const estado = {
   doenca: "dengue",
   metrica: "incidencia",
@@ -10,18 +10,19 @@ export const estado = {
 
 const funcoes = [];
 
+/** Registra uma função que é chamada quando o estado muda. */
 export function ouvir(f){
   funcoes.push(f);
 }
 
-// Muda o estado e avisa os gráficos quais filtros mudaram
+/** Muda o estado e avisa os gráficos quais filtros mudaram. */
 export function definir(novo){
   Object.assign(estado, novo);
   const mudou = Object.keys(novo);
   funcoes.forEach(f => f(estado, mudou));
 }
 
-// Coloca ou tira um município da comparação
+/** Coloca ou tira um município da comparação, com no máximo 4. */
 export function alternarMunicipio(geo){
   let lista = estado.selecionados.slice();
   if(lista.includes(geo)){

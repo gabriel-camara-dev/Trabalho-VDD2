@@ -8,11 +8,11 @@ import { criarRanking } from "./views/ranking.js";
 import { criarSazonal } from "./views/sazonal.js";
 import { criarClima } from "./views/clima.js";
 
+/** Inicia o DuckDB, carrega os dados e cria os gráficos. */
 async function main(){
   const db = await iniciarDuckDB();
   const conn = await db.connect();
 
-  // Carrega os dados do InfoDengue numa tabela do DuckDB
   const arquivo = await carregarArquivo(db, "infodengue_rj.csv.gz");
   await conn.query(`
     CREATE TABLE semanas AS
@@ -23,7 +23,6 @@ async function main(){
     })
     WHERE pop > 0`);
 
-  // Nomes dos municípios vêm do GeoJSON
   const geojson = await (await fetch("data/rj-municipios.geojson")).json();
   const valores = geojson.features.map(f => `(${f.properties.id}, '${f.properties.name}')`).join(",");
   await conn.query(`CREATE TABLE municipios AS SELECT * FROM (VALUES ${valores}) t(geocodigo, nome)`);
@@ -48,13 +47,11 @@ async function main(){
   ouvir((est, mudou) => graficos.forEach(g => g.atualizar(est, mudou)));
   ouvir((est, mudou) => atualizarFiltros(ctx, est));
 
-  // Controles do topo
   d3.select("#sel-doenca").on("change", function(){ definir({ doenca: this.value }); });
   d3.select("#sel-metrica").on("change", function(){ definir({ metrica: this.value }); });
   d3.select("#serie-toda").on("click", ev => { ev.preventDefault(); definir({ periodo: null }); });
   d3.select("#limpar").on("click", () => definir({ periodo: null, selecionados: [] }));
 
-  // Busca de município
   d3.select("#lista-municipios").selectAll("option").data([...ctx.nomes.values()].sort()).join("option").attr("value", d => d);
   d3.select("#busca").on("change", function(){
     for(const [geo, nome] of ctx.nomes){
@@ -63,13 +60,12 @@ async function main(){
     this.value = "";
   });
 
-  // Começa mostrando o último ano
   definir({ periodo: [semanas[ultima - 51].se, semanas[ultima].se], doenca: "dengue", metrica: "incidencia", selecionados: [], destaque: null, defasagem: 4 });
 
   d3.select("#carregando").remove();
 }
 
-// Texto com o período, os municípios e o total do recorte
+/** Atualiza o texto com o período, os municípios e o total do recorte. */
 async function atualizarFiltros(ctx, est){
   d3.select("#txt-periodo").text(est.periodo ? rotuloSE(est.periodo[0]) + " a " + rotuloSE(est.periodo[1]) : "série toda");
 

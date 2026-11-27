@@ -1,17 +1,17 @@
-// Consultas SQL de cada gráfico
-// Tabela semanas: geocodigo, doenca, se, ano, semana, data_ini, casos, casos_est, pop, nivel, tempmed, umidmed
 
+/** Monta o filtro de período da consulta. */
 function filtroPeriodo(periodo, coluna = "se"){
   if(!periodo) return "TRUE";
   return `${coluna} BETWEEN ${periodo[0]} AND ${periodo[1]}`;
 }
 
+/** Monta o filtro dos municípios selecionados. */
 function filtroMunicipios(lista){
   if(lista.length === 0) return "TRUE";
   return `geocodigo IN (${lista.join(",")})`;
 }
 
-// Casos por semana, soma do estado ou uma série por município selecionado
+/** Casos por semana do estado ou de cada município selecionado. */
 export function sqlSerie(doenca, selecionados){
   if(selecionados.length === 0){
     return `
@@ -34,7 +34,7 @@ export function sqlSerie(doenca, selecionados){
     ORDER BY geocodigo, se`;
 }
 
-// Total de cada município no período (mapa e ranking)
+/** Total e incidência de cada município no período. */
 export function sqlPorMunicipio(doenca, periodo){
   return `
     SELECT s.geocodigo, m.nome,
@@ -47,6 +47,7 @@ export function sqlPorMunicipio(doenca, periodo){
     GROUP BY s.geocodigo, m.nome`;
 }
 
+/** Os 15 municípios com maior valor no período. */
 export function sqlRanking(doenca, periodo, metrica){
   return `
     SELECT * FROM (${sqlPorMunicipio(doenca, periodo)})
@@ -54,7 +55,7 @@ export function sqlRanking(doenca, periodo, metrica){
     LIMIT 15`;
 }
 
-// Total do recorte atual
+/** Total de casos e incidência do recorte atual. */
 export function sqlResumo(doenca, periodo, selecionados){
   return `
     WITH por_semana AS (
@@ -67,7 +68,7 @@ export function sqlResumo(doenca, periodo, selecionados){
     FROM por_semana`;
 }
 
-// Calendário, incidência de cada semana de cada ano
+/** Incidência de cada semana de cada ano. */
 export function sqlSazonal(doenca, selecionados){
   return `
     SELECT ano, semana,
@@ -79,7 +80,7 @@ export function sqlSazonal(doenca, selecionados){
     ORDER BY ano, semana`;
 }
 
-// Base do gráfico de clima, O idx numera as semanas pra juntar cada semana com a semana k posições depois
+/** Série com temperatura e incidência, com as semanas numeradas em ordem. */
 function baseClima(doenca, selecionados){
   if(selecionados.length === 0){
     return `
@@ -103,7 +104,7 @@ function baseClima(doenca, selecionados){
     )`;
 }
 
-// Temperatura de uma semana x incidência k semanas depois
+/** Temperatura de cada semana e a incidência k semanas depois. */
 export function sqlClimaPontos(doenca, selecionados, periodo, k){
   return `
     WITH ${baseClima(doenca, selecionados)}
@@ -113,7 +114,7 @@ export function sqlClimaPontos(doenca, selecionados, periodo, k){
     WHERE a.temp IS NOT NULL AND b.incidencia IS NOT NULL AND ${filtroPeriodo(periodo, "a.se")}`;
 }
 
-// Correlação pra k de 0 a 12. Usa ln(1 + incidência) porque as epidemias têm valores muito maiores
+/** Correlação entre temperatura e ln(1 + incidência) para atrasos de 0 a 12 semanas. */
 export function sqlClimaCorrelacao(doenca, selecionados, periodo){
   return `
     WITH ${baseClima(doenca, selecionados)},

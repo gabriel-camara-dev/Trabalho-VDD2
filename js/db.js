@@ -1,6 +1,6 @@
 import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm";
 
-// Inicia o DuckDB no navegador
+/** Inicia o DuckDB no navegador, igual ao Trabalho 1. */
 export async function iniciarDuckDB(){
   const bundles = duckdb.getJsDelivrBundles();
   const bundle = await duckdb.selectBundle(bundles);
@@ -14,7 +14,7 @@ export async function iniciarDuckDB(){
   return db;
 }
 
-// Carrega o csv.gz da pasta data e registra no DuckDB
+/** Baixa o arquivo da pasta data, descompacta se for gzip e registra no DuckDB. */
 export async function carregarArquivo(db, arquivo){
   const resposta = await fetch("data/" + arquivo);
   let bytes = new Uint8Array(await resposta.arrayBuffer());
@@ -29,6 +29,7 @@ export async function carregarArquivo(db, arquivo){
   return nome;
 }
 
+/** Roda uma consulta e devolve um array de objetos. */
 export async function consulta(conn, sql){
   const resultado = await conn.query(sql);
   return resultado.toArray().map(linha => {

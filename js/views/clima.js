@@ -3,9 +3,8 @@ import { sqlClimaCorrelacao, sqlClimaPontos } from "../consultas.js";
 import { definir } from "../estado.js";
 import { COR_ESTADO, corMunicipio, numero, rotuloSE, mostrarTooltip, esconderTooltip } from "../comum.js";
 
-// Gráfico 5: temperatura x casos algumas semanas depois
+/** Gráfico da temperatura de uma semana x casos algumas semanas depois. */
 export function criarClima(ctx){
-  // Barras com a correlação de cada atraso
   const svgR = d3.select("#vis-clima-r").append("svg").attr("viewBox", "0 0 460 120").attr("width", "100%");
   const xb = d3.scaleBand().domain(d3.range(0, 13)).range([40, 450]).padding(0.2);
   const yb = d3.scaleLinear().domain([-0.6, 0.6]).range([96, 18]).clamp(true);
@@ -15,10 +14,8 @@ export function criarClima(ctx){
   svgR.append("text").attr("class", "chart-label").attr("x", 40).attr("y", 11).text("correlação (r) por semanas de atraso");
   const gBarras = svgR.append("g");
 
-  // Pontos
   const svgP = d3.select("#vis-clima-pontos").append("svg").attr("viewBox", "0 0 460 290").attr("width", "100%");
   const xp = d3.scaleLinear().range([52, 448]);
-  // Escala symlog porque as semanas de epidemia têm valores muito maiores
   const yp = d3.scaleSymlog().constant(1).range([254, 12]);
   const eixoX = svgP.append("g").attr("class", "axis").attr("transform", "translate(0,254)");
   const eixoY = svgP.append("g").attr("class", "axis").attr("transform", "translate(52,0)");
@@ -28,10 +25,10 @@ export function criarClima(ctx){
     .attr("transform", "translate(12,133) rotate(-90)").attr("text-anchor", "middle");
   const gPontos = svgP.append("g");
 
+  /** Desenha a correlação de cada atraso, clicar numa barra escolhe o atraso. */
   async function desenharBarras(est){
     const linhas = await consulta(ctx.conn, sqlClimaCorrelacao(est.doenca, est.selecionados, est.periodo));
 
-    // Clique na barra escolhe o atraso mostrado nos pontos
     gBarras.selectAll("rect")
       .data(linhas.filter(l => l.r != null))
       .join("rect")
@@ -45,6 +42,7 @@ export function criarClima(ctx){
       .on("mouseleave", esconderTooltip);
   }
 
+  /** Desenha os pontos do atraso escolhido. */
   async function desenharPontos(est){
     const pontos = await consulta(ctx.conn, sqlClimaPontos(est.doenca, est.selecionados, est.periodo, est.defasagem));
 

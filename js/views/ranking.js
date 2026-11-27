@@ -3,7 +3,7 @@ import { sqlRanking } from "../consultas.js";
 import { definir, alternarMunicipio } from "../estado.js";
 import { corMunicipio, numero, mostrarTooltip, esconderTooltip } from "../comum.js";
 
-// Gráfico 3: os 15 municípios com maior valor no período
+/** Barras com os 15 municípios de maior valor no período. */
 export function criarRanking(ctx){
   const largura = 460;
   const altura = 400;
@@ -19,6 +19,7 @@ export function criarRanking(ctx){
 
   let linhas = [];
 
+  /** Busca o ranking no DuckDB e desenha as barras. */
   async function desenhar(est){
     linhas = await consulta(ctx.conn, sqlRanking(est.doenca, est.periodo, est.metrica));
     const campo = est.metrica;
@@ -29,7 +30,6 @@ export function criarRanking(ctx){
     g.append("text").attr("class", "chart-label").attr("x", margem.left).attr("y", 12)
       .text(campo === "casos" ? "15 maiores (casos)" : "15 maiores (casos por 100 mil hab.)");
 
-    // Linhas de 100 e 300 do Ministério da Saúde, só pra períodos de até um ano
     const umAno = est.periodo && est.periodo[1] - est.periodo[0] <= 100;
     if(campo === "incidencia" && umAno){
       for(const r of [{ v: 100, t: "média" }, { v: 300, t: "alta" }]){
@@ -44,7 +44,6 @@ export function criarRanking(ctx){
       }
     }
 
-    // Clique na barra compara o município
     const barras = g.selectAll(".barra")
       .data(linhas)
       .join("g")
@@ -69,6 +68,7 @@ export function criarRanking(ctx){
     pintar(est);
   }
 
+  /** Pinta as barras dos municípios selecionados. */
   function pintar(est){
     g.selectAll(".barra")
       .classed("realcada", d => d.geocodigo === est.destaque)

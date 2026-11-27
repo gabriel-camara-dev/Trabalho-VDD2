@@ -3,7 +3,7 @@ import { sqlSazonal } from "../consultas.js";
 import { definir } from "../estado.js";
 import { corSemanal, legenda, numero, mostrarTooltip, esconderTooltip } from "../comum.js";
 
-// Gráfico 4: calendário com um ano por linha e uma semana por coluna
+/** Calendário com um ano por linha e uma semana por coluna. */
 export function criarSazonal(ctx){
   const anoInicial = Math.floor(ctx.semanas[0].se / 100);
   const anoFinal = Math.floor(ctx.semanas[ctx.semanas.length - 1].se / 100);
@@ -32,7 +32,7 @@ export function criarSazonal(ctx){
 
   const gCelulas = svg.append("g");
 
-  // Clicar num ano muda o período de todos os gráficos
+  /** Usa o ano clicado como período de todos os gráficos. */
   function escolherAno(ano){
     const doAno = ctx.semanas.filter(s => Math.floor(s.se / 100) === ano);
     definir({ periodo: [doAno[0].se, doAno[doAno.length - 1].se] });
@@ -47,6 +47,7 @@ export function criarSazonal(ctx){
 
   legenda("#legenda-sazonal", corSemanal, "casos por 100 mil hab. na semana");
 
+  /** Busca a incidência semanal no DuckDB e pinta o calendário. */
   async function desenhar(est){
     const linhas = await consulta(ctx.conn, sqlSazonal(est.doenca, est.selecionados));
 
@@ -70,7 +71,7 @@ export function criarSazonal(ctx){
       : est.selecionados.map(g => ctx.nomes.get(g)).join(" + "));
   }
 
-  // Apaga as células fora do período escolhido
+  /** Apaga as células fora do período escolhido. */
   function marcarPeriodo(periodo){
     gCelulas.selectAll("rect").classed("fora", d => {
       const se = d.ano * 100 + d.semana;
