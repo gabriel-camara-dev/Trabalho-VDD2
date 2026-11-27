@@ -69,4 +69,5 @@ Fontes:
 - `scripts/preparar_dados.py`: junta os CSVs no arquivo usado pelo sistema
 - `data/infodengue_rj.csv.gz`: dados preparados
 - `data/rj-municipios.geojson`: malha dos municípios do RJ
+- `RELATORIO.pdf`: relatório do trabalho
 - `relatorio_img/`: imagens usadas no relatório
